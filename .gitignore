@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+
+# Temp / cache
+.tmp/
+*.tmp
+*.log
+.cache/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*~
+
+# Env
+.env
+.env.local
+.env.*.local
+
+# Obsidian workspace state (keep config, ignore local UI state)
+mind/.obsidian/workspace*.json
+mind/.obsidian/cache
+
+# Memory runtime artifacts
+mind/x/memory/last-flush.json
+
+# Obsidian
+.obsidian
