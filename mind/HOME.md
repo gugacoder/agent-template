@@ -32,7 +32,7 @@
 | Article | Summary | Compiled From | Updated |
 |---------|---------|---------------|---------|
 
-## Indice de Efforts ativos
+## Frentes em curso
 
-| Effort | Status | Descricao |
+| Frente | Status | Descricao |
 |--------|--------|-----------|

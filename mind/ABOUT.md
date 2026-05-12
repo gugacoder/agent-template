@@ -71,6 +71,8 @@ The three layers have different tempos: Atlas is slow (permanent), Calendar is f
 
 A note that does not belong to Atlas, Calendar, or Efforts probably does not belong in this knowledge base at all.
 
+**PT-BR voice glosses.** When an agent talks to a PT-BR user about these layers, the natural names are: Atlas → **"meus conhecimentos"**, Calendar → **"minha agenda"**, Efforts → **"minhas frentes"**. The folder names (`atlas/`, `calendar/`, `effort/`) are internal anatomy — surface them only when the user asks to navigate the structure.
+
 ### 1.5 MOC — Map of Content
 
 A MOC is a **curated index note that groups related notes around a theme**. It is the most important higher-order note type in LYT. It is the primary mechanism by which knowledge becomes navigable and thinkable.
