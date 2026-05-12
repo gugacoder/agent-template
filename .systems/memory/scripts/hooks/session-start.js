@@ -6,7 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { resolvePaths } from "./_common.js";
+import { detectRuntime, resolvePaths } from "./_common.js";
 
 const { AGENT_ROOT } = resolvePaths(import.meta.url);
 const NOTES_DIR = path.join(AGENT_ROOT, "mind", "calendar", "notes");
@@ -64,10 +64,19 @@ function buildContext() {
 }
 
 function main() {
+  const context = buildContext();
+  if (detectRuntime() === "deepseek") {
+    // DeepSeek-TUI captures hook stdout to its log; whether it injects into
+    // the prompt is not yet documented. Emit plain text either way — if the
+    // CLI later starts piping stdout into the system prompt, this works
+    // unchanged.
+    process.stdout.write(context);
+    return;
+  }
   const output = {
     hookSpecificOutput: {
       hookEventName: "SessionStart",
-      additionalContext: buildContext(),
+      additionalContext: context,
     },
   };
   process.stdout.write(JSON.stringify(output));

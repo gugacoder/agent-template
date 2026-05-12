@@ -14,11 +14,11 @@ import { spawn } from "node:child_process";
 import {
   SLUG,
   configureLogging,
-  extractConversationContext,
   readHookStdin,
   resolvePaths,
   systemDayDir,
 } from "./_common.js";
+import { readClaudeTranscript } from "./_transcript.js";
 
 const { SYSTEM_DIR, AGENT_ROOT } = resolvePaths(import.meta.url);
 const MIN_TURNS_TO_FLUSH = 5;
@@ -47,7 +47,7 @@ function main() {
   let context;
   let turnCount;
   try {
-    const res = extractConversationContext(transcriptPathStr);
+    const res = readClaudeTranscript(transcriptPathStr);
     context = res.context;
     turnCount = res.turnCount;
   } catch (e) {

@@ -1,7 +1,7 @@
 // SessionEnd hook — captures the conversation transcript for memory extraction.
 //
-// Reads the transcript path from stdin, extracts conversation context, and spawns
-// flush.js as a background process to absorb it into the daily log.
+// Multi-runtime: works under Claude Code (stdin JSON with transcript_path) and
+// DeepSeek-TUI (env DEEPSEEK_SESSION_ID; rollout looked up via session_index.jsonl).
 //
 // The hook itself does NO API calls — only local file I/O for speed.
 
@@ -16,51 +16,75 @@ import { spawn } from "node:child_process";
 import {
   SLUG,
   configureLogging,
-  extractConversationContext,
+  detectRuntime,
   readHookStdin,
   resolvePaths,
   systemDayDir,
 } from "./_common.js";
+import { readClaudeTranscript, readDeepSeekTranscript } from "./_transcript.js";
 
 const { SYSTEM_DIR, AGENT_ROOT } = resolvePaths(import.meta.url);
 const MIN_TURNS_TO_FLUSH = 1;
 
-function main() {
-  const log = configureLogging(AGENT_ROOT, "hook");
-
+function gatherClaude(log) {
   let hookInput;
   try {
     hookInput = readHookStdin();
   } catch (e) {
     log.error(`Failed to parse stdin: ${e?.message || e}`);
-    return;
+    return null;
   }
 
   const sessionId = hookInput.session_id || "unknown";
   const source = hookInput.source || "unknown";
   const transcriptPathStr = hookInput.transcript_path || "";
 
-  log.info(`SessionEnd fired: session=${sessionId} source=${source}`);
+  log.info(`SessionEnd fired [claude]: session=${sessionId} source=${source}`);
 
   if (!transcriptPathStr || typeof transcriptPathStr !== "string") {
     log.info("SKIP: no transcript path");
-    return;
+    return null;
   }
 
-  let context;
-  let turnCount;
   try {
-    const res = extractConversationContext(transcriptPathStr);
-    context = res.context;
-    turnCount = res.turnCount;
+    const { context, turnCount } = readClaudeTranscript(transcriptPathStr);
+    return { sessionId, context, turnCount };
   } catch (e) {
     if (e?.code === "ENOENT") {
       log.info(`SKIP: transcript missing: ${transcriptPathStr}`);
-      return;
+      return null;
     }
     log.error(`Context extraction failed: ${e?.message || e}`);
-    return;
+    return null;
   }
+}
+
+function gatherDeepSeek(log) {
+  const sessionId = process.env.DEEPSEEK_SESSION_ID || "unknown";
+  log.info(`SessionEnd fired [deepseek]: session=${sessionId}`);
+
+  try {
+    const { context, turnCount, reason, rolloutPath } = readDeepSeekTranscript(sessionId);
+    if (reason) {
+      log.info(`SKIP: ${reason}`);
+      return null;
+    }
+    if (rolloutPath) log.info(`Rollout: ${rolloutPath}`);
+    return { sessionId, context, turnCount };
+  } catch (e) {
+    log.error(`Context extraction failed: ${e?.message || e}`);
+    return null;
+  }
+}
+
+function main() {
+  const log = configureLogging(AGENT_ROOT, "hook");
+  const runtime = detectRuntime();
+
+  const gathered = runtime === "deepseek" ? gatherDeepSeek(log) : gatherClaude(log);
+  if (!gathered) return;
+
+  const { sessionId, context, turnCount } = gathered;
 
   if (!context.trim()) {
     log.info("SKIP: empty context");
@@ -92,7 +116,7 @@ function main() {
     });
     child.unref();
     log.info(
-      `Spawned flush.js for session ${sessionId} (${turnCount} turns, ${context.length} chars)`,
+      `Spawned flush.js for session ${sessionId} (${turnCount} turns, ${context.length} chars) [${runtime}]`,
     );
   } catch (e) {
     log.error(`Failed to spawn flush.js: ${e?.message || e}`);

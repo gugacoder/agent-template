@@ -1,20 +1,14 @@
-// Shared helpers for the session-end, pre-compact, and session-start hooks.
+// Shared helpers for the session-end, pre-compact, session-start, and pre-tool-use hooks.
 // Uses only the Node standard library so hook startup stays light.
+//
+// Transcript reading lives in `_transcript.js` (per-runtime). This file is
+// runtime-agnostic: paths, logging, stdin parsing, runtime detection.
 
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const SLUG = "memory";
-
-const HARNESS_NOISE_PREFIXES = [
-  "<local-command-",
-  "<command-name>",
-  "<command-message>",
-  "<command-args>",
-  "<command-stdout>",
-  "<command-stderr>",
-];
 
 export function resolvePaths(metaUrl) {
   const file = fileURLToPath(metaUrl);
@@ -55,71 +49,6 @@ export function configureLogging(agentRoot, sourceLabel) {
   };
 }
 
-function isHarnessNoise(text) {
-  const stripped = text.replace(/^\s+/, "");
-  return HARNESS_NOISE_PREFIXES.some((p) => stripped.startsWith(p));
-}
-
-export function extractConversationContext(transcriptPath, maxTurns = 30, maxChars = 15_000) {
-  const raw = fs.readFileSync(transcriptPath, "utf-8");
-  const turns = [];
-
-  for (const rawLine of raw.split("\n")) {
-    const line = rawLine.trim();
-    if (!line) continue;
-    let entry;
-    try {
-      entry = JSON.parse(line);
-    } catch {
-      continue;
-    }
-
-    let role;
-    let content;
-    const msg = entry.message;
-    if (msg && typeof msg === "object") {
-      role = msg.role || "";
-      content = msg.content ?? "";
-    } else {
-      role = entry.role || "";
-      content = entry.content ?? "";
-    }
-
-    if (role !== "user" && role !== "assistant") continue;
-
-    if (Array.isArray(content)) {
-      const textParts = [];
-      for (const block of content) {
-        if (block && typeof block === "object" && block.type === "text") {
-          textParts.push(block.text || "");
-        } else if (typeof block === "string") {
-          textParts.push(block);
-        }
-      }
-      content = textParts.join("\n");
-    }
-
-    if (typeof content !== "string") continue;
-
-    content = content.trim();
-    if (!content || isHarnessNoise(content)) continue;
-
-    const label = role === "user" ? "User" : "Assistant";
-    turns.push(`**${label}:** ${content}\n`);
-  }
-
-  const recent = turns.slice(-maxTurns);
-  let context = recent.join("\n");
-
-  if (context.length > maxChars) {
-    context = context.slice(context.length - maxChars);
-    const boundary = context.indexOf("\n**");
-    if (boundary > 0) context = context.slice(boundary + 1);
-  }
-
-  return { context, turnCount: recent.length };
-}
-
 export function readHookStdin() {
   // Claude Code on Windows may pass paths with unescaped backslashes,
   // which breaks JSON parsing; the fallback below doubles any lone
@@ -131,4 +60,18 @@ export function readHookStdin() {
     const fixed = raw.replace(/(?<!\\)\\(?!["\\])/g, "\\\\");
     return JSON.parse(fixed);
   }
+}
+
+// Detects the host CLI at runtime. DeepSeek-TUI exports DEEPSEEK_SESSION_ID
+// (and other DEEPSEEK_* vars) into the hook environment; Claude Code does not
+// export anything distinctive but always pipes a JSON payload to stdin.
+// Returns "deepseek" | "claude" | "unknown".
+export function detectRuntime() {
+  if (process.env.DEEPSEEK_SESSION_ID || process.env.DEEPSEEK_WORKSPACE) {
+    return "deepseek";
+  }
+  // Claude Code is the historical default. Any time we can't see DeepSeek
+  // markers, treat the runtime as Claude — its hooks rely on stdin JSON,
+  // and the callers all guard against missing/empty stdin themselves.
+  return "claude";
 }
