@@ -1,6 +1,6 @@
 # Knowledge Base Index
 
-> Root MOC. Todo artigo em `atlas/` deve aparecer aqui com um resumo de uma linha. Quando a tabela crescer demais, refatore em sub-maps sob `atlas/maps/`.
+> Root MOC. Toda nota da base é alcançável a partir daqui — direta (linha em tabela) ou indireta (via algum MOC linkado abaixo). Veja [[home]] e [[home-reachable]].
 
 ## Self
 
@@ -12,17 +12,20 @@
 
 ## Indice de Atlas
 
+### Maps
+
+| Article | Summary | Compiled From | Updated |
+|---------|---------|---------------|---------|
+| [[-about]] | Contrato estrutural da base — filosofia LYT, locations, regras operacionais | atlas/maps/-about.md | 2026-05-11 |
+
 ### Concepts
 
 | Article | Summary | Compiled From | Updated |
 |---------|---------|---------------|---------|
 
+> Substrato meta-LYT (conceitos LYT, specs de locations, regras operacionais, átomos das camadas effort/x) vive em `atlas/meta/` e é alcançável via [[-about]]. Conceitos curados pelo agente sobre o mundo vão aqui em `atlas/concepts/` quando aparecerem.
+
 ### Connections
-
-| Article | Summary | Compiled From | Updated |
-|---------|---------|---------------|---------|
-
-### Maps
 
 | Article | Summary | Compiled From | Updated |
 |---------|---------|---------------|---------|
