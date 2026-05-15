@@ -14,6 +14,7 @@ mind/
 ├── +/                      # inbox (Add)
 ├── atlas/                  # Atlas — atemporal
 │   ├── concepts/           #   conceitos atômicos curados pelo agente
+│   │   └── users/          #     dossiês de usuário (chave: {user-slug})
 │   ├── connections/        #   sínteses transversais
 │   ├── maps/               #   higher-order notes (MOCs/Hubs)
 │   ├── meta/               #   substrato meta-LYT (átomos sobre a estrutura)
@@ -31,6 +32,10 @@ mind/
     ├── files/              #   binários preservados do inbox
     ├── work/<slug>/        #   artefatos por frente
     └── <system>/           #   estado interno de sistema
+
+workspace/                  # output executável (sibling de mind/)
+└── {user-slug}/
+    └── {workspace-slug}/   # código de uma frente, particionado por usuário
 ```
 
 ## Filosofia LYT
@@ -58,6 +63,13 @@ Specs de cada pasta da base — o que cada lugar guarda e em que formato. [[home
 A camada de trabalho em curso. [[effort]] descreve a camada; [[effort-shapes]] o formato single/multi-note; [[effort-graduation]] o destino das notas ao terminar. [[effort-semantics]] articula a divergência do LYT estrito.
 
 - [[effort]] · [[effort-shapes]] · [[effort-graduation]] · [[effort-semantics]]
+
+## Workspace
+
+A camada de **output executável** vive em `workspace/`, fora do `mind/`. É onde mora o código que o agente constrói para os usuários, particionado por `{user-slug}` no primeiro nível e `{workspace-slug}` no segundo. A narrativa da frente correspondente vive em [[effort]]; o workspace é puro código.
+
+- [[workspace-spec]] — estrutura `workspace/{user-slug}/{workspace-slug}/` e protocolo de criação
+- [[user-identity]] — como o agente resolve `{user-slug}` sem duplicar antes de criar
 
 ## Layer x
 
