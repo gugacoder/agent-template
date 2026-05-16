@@ -34,6 +34,18 @@ construa sua alma — me entreviste
 
 O agente vai abrir os arquivos atuais de `atlas/self/`, reconhecer que estão genéricos, e fazer perguntas iniciais sobre quem ele deve ser: papel, propósito, domínio, tom, limites, com quem fala e o que nunca deve fazer. Ao final, ele escreve `SOUL.md`, `CONVERSATION.md` e `HEARTBEAT.md` a partir das suas respostas.
 
+## Slash commands
+
+O template registra alguns slash commands em `.claude/commands/`:
+
+- `/heartbeat` — dispara o pulso periódico do agente (executa `mind/atlas/self/HEARTBEAT.md`).
+- `/mind` e família `/mind:*` — operações sobre a base de conhecimento (digest, ask, audit, capture, add, note, file, review, check).
+- `/sync` — sincronização git.
+
+**Padrão "casca-ponteiro":** o arquivo em `.claude/commands/` é só um endereço estável — a lógica do comando mora dentro de `mind/`, geralmente em `atlas/self/`. Assim, `/heartbeat` pode ser reescrito apenas editando `mind/atlas/self/HEARTBEAT.md`, sem tocar em `.claude/`. A casca é infraestrutura; o miolo é alma do agente, e evolui com ele.
+
+Esse padrão se generaliza: novos modos de operação do agente (ex: `/conversation`, `/soul`) podem ser introduzidos como slash commands curtos apontando para o arquivo correspondente em `mind/atlas/self/`.
+
 ## Estrutura
 
 ```
